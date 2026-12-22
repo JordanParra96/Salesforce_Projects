@@ -12,7 +12,6 @@
     "test:unit:coverage": "sfdx-lwc-jest --coverage -- --passWithNoTests",
     "prettier": "prettier --write \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
     "prettier:verify": "prettier --check \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
-    "postinstall": "husky init",
     "precommit": "lint-staged",
     "prepare": "husky"
   },
