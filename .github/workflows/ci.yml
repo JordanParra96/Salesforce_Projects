@@ -4,6 +4,9 @@ name: CI
 # Definition when the workflow should run
 on:
   workflow_dispatch:
+  schedule:
+    # Every Monday at 12:00 UTC (7:00 in Bogota)
+    - cron: "0 12 * * 1"
   push:
     branches:
       - main
