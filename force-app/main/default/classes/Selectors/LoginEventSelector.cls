@@ -12,11 +12,19 @@ public with sharing class LoginEventSelector {
     Date eventDate,
     Integer recordLimit
   ) {
+    Datetime dayStart = Datetime.newInstance(
+      eventDate,
+      Time.newInstance(0, 0, 0, 0)
+    );
+    Datetime dayEnd = Datetime.newInstance(
+      eventDate.addDays(1),
+      Time.newInstance(0, 0, 0, 0)
+    );
     return [
       SELECT City, Country, SourceIp, Username
       FROM LoginEvent
-      WHERE EventDate = TODAY
-      WITH SECURITY_ENFORCED
+      WHERE EventDate >= :dayStart AND EventDate < :dayEnd
+      WITH USER_MODE
       LIMIT :recordLimit
     ];
   }
@@ -38,7 +46,7 @@ public with sharing class LoginEventSelector {
     return [
       SELECT City, Country, SourceIp, Username
       FROM LoginEvent
-      WITH SECURITY_ENFORCED
+      WITH USER_MODE
       LIMIT :recordLimit
     ];
   }
