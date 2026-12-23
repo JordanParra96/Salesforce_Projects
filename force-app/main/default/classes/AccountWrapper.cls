@@ -33,6 +33,9 @@ public with sharing class AccountWrapper {
     ];
 
     Decimal average = (Decimal) ar[0].get('expr0');
+    if (average == null) {
+      throw new AWException('No won Opportunities');
+    }
     Long modulus = Math.mod(Integer.valueOf(average), 1000);
     Decimal returnValue = (modulus >= 500)
       ? (average + 1000) - modulus
