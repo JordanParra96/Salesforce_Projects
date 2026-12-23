@@ -18,17 +18,12 @@ public with sharing class EmployeeChanges {
     fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
       new List<Schema.SObjectType>{ Task.SObjectType }
     );
-    List<Task> tasks = new List<Task>();
     for (
       Employee__ChangeEvent emp : (List<Employee__ChangeEvent>) this.records
     ) {
-      tasks.add(processEmployeeChangeEvent(emp));
       uow.registerNew(processEmployeeChangeEvent(emp));
     }
-
-    if (tasks.size() > 0) {
-      uow.commitWork();
-    }
+    uow.commitWork();
   }
 
   private Task processEmployeeChangeEvent(Employee__ChangeEvent emp) {
