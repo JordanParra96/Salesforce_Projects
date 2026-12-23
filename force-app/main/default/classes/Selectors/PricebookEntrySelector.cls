@@ -11,6 +11,7 @@ public with sharing class PricebookEntrySelector extends fflib_SObjectSelector {
   public List<Schema.SObjectField> getSObjectFieldList() {
     return new List<Schema.SObjectField>{
       PricebookEntry.Product2Id,
+      PricebookEntry.Pricebook2Id,
       PricebookEntry.Name
     };
   }
@@ -66,6 +67,25 @@ public with sharing class PricebookEntrySelector extends fflib_SObjectSelector {
   public List<PricebookEntry> selectAll(Integer recordLimit) {
     return (List<PricebookEntry>) Database.query(
       newQueryFactory().setLimit(recordLimit).toSOQL()
+    );
+  }
+
+  /**
+   * @description Selects active PricebookEntry records by product and pricebook.
+   * @param productIdSet The set of Product2 Ids to filter by.
+   * @param pricebookIdSet The set of Pricebook2 Ids to filter by.
+   * @return A list of active PricebookEntry records.
+   */
+  public List<PricebookEntry> selectActiveByProductAndPricebook(
+    Set<Id> productIdSet,
+    Set<Id> pricebookIdSet
+  ) {
+    return (List<PricebookEntry>) Database.query(
+      newQueryFactory()
+        .setCondition(
+          'Product2Id IN :productIdSet AND Pricebook2Id IN :pricebookIdSet AND IsActive = true'
+        )
+        .toSOQL()
     );
   }
 }
