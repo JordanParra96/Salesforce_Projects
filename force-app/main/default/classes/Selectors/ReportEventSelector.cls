@@ -12,6 +12,14 @@ public with sharing class ReportEventSelector {
     Date eventDate,
     Integer recordLimit
   ) {
+    Datetime dayStart = Datetime.newInstance(
+      eventDate,
+      Time.newInstance(0, 0, 0, 0)
+    );
+    Datetime dayEnd = Datetime.newInstance(
+      eventDate.addDays(1),
+      Time.newInstance(0, 0, 0, 0)
+    );
     return [
       SELECT
         ColumnHeaders,
@@ -26,8 +34,8 @@ public with sharing class ReportEventSelector {
         UserId,
         Username
       FROM ReportEvent
-      WHERE EventDate = :eventDate
-      WITH SECURITY_ENFORCED
+      WHERE EventDate >= :dayStart AND EventDate < :dayEnd
+      WITH USER_MODE
       LIMIT :recordLimit
     ];
   }
@@ -60,7 +68,7 @@ public with sharing class ReportEventSelector {
         UserId,
         Username
       FROM ReportEvent
-      WITH SECURITY_ENFORCED
+      WITH USER_MODE
       LIMIT :recordLimit
     ];
   }
