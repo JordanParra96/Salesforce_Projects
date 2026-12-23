@@ -66,4 +66,23 @@ private class TopicAssignmentsTest {
       'TopicId should match the Topic Id'
     );
   }
+  /**
+   * @description Assigning the topic to a non FeedItem record should not fail.
+   */
+  @isTest
+  static void onAfterInsertIgnoresNonFeedItems() {
+    Account testAccount = TestFactory.getAccount('Test Account', true);
+    Topic testTopic = new Topic(Name = 'BearAlert1');
+    insert testTopic;
+    TopicAssignment assignment = new TopicAssignment(
+      TopicId = testTopic.Id,
+      EntityId = testAccount.Id
+    );
+
+    Test.startTest();
+    insert assignment;
+    Test.stopTest();
+
+    Assert.isNotNull(assignment.Id, 'The assignment should be created');
+  }
 }
