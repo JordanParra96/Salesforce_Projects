@@ -4,6 +4,7 @@
  * and Users for testing purposes.
  */
 @isTest
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public class TestFactory {
   private static fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
     new List<Schema.SObjectType>{
