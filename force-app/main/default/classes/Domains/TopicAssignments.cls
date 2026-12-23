@@ -48,9 +48,11 @@ public with sharing class TopicAssignments extends fflib_SObjectDomain {
       TopicAssignment ta : new TopicAssignmentsSelector()
         .selectByTopicName((List<TopicAssignment>) Records, 'BearAlert', 50000)
     ) {
-      messages.add(
-        feedItems.get(ta.EntityId).body.stripHtmlTags().abbreviate(255)
-      );
+      FeedItem post = feedItems.get(ta.EntityId);
+      if (post == null || post.Body == null) {
+        continue;
+      }
+      messages.add(post.Body.stripHtmlTags().abbreviate(255));
     }
 
     // Publish messages as notifications
