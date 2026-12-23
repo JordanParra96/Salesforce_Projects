@@ -177,4 +177,24 @@ private class AccountWrapperTests {
       );
     }
   }
+
+  /**
+   * @description Tests the case where the Account has no Opportunities.
+   */
+  @IsTest
+  static void testAccountWithoutOpportunities() {
+    // GIVEN
+    Account acct = TestFactory.getAccount('Empty Account', true);
+    AccountWrapper acctWrapper = new AccountWrapper(acct);
+    // WHEN
+    Test.startTest();
+    try {
+      acctWrapper.getRoundedAvgPriceOfOpps();
+      Assert.fail('Expected an AWException to be thrown');
+    } catch (AccountWrapper.AWException e) {
+      // THEN
+      Assert.areEqual('No won Opportunities', e.getMessage(), 'Wrong message');
+    }
+    Test.stopTest();
+  }
 }
