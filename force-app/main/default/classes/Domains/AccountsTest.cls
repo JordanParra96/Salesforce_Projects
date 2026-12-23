@@ -127,4 +127,23 @@ private class AccountsTest {
       result.getErrors()[0].getMessage()
     );
   }
+  /**
+   * @description Updating an account without description should not fail.
+   */
+  @isTest
+  static void onBeforeUpdateWithoutDescription() {
+    Account acc = TestFactory.getAccount('No Description', true);
+
+    Test.startTest();
+    update new Account(Id = acc.Id, Description = null);
+    Test.stopTest();
+
+    Account result = new AccountsSelector()
+      .selectById(new Set<Id>{ acc.Id })[0];
+    Assert.areEqual(
+      20,
+      result.AnnualRevenue,
+      'AnnualRevenue should be the distance from an empty description'
+    );
+  }
 }
