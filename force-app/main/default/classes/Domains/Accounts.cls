@@ -41,8 +41,12 @@ public with sharing class Accounts extends fflib_SObjectDomain {
    */
   public override void onBeforeUpdate(Map<Id, SObject> existingRecords) {
     for (Account account : (List<Account>) Records) {
-      account.AnnualRevenue = (account.Description)
-        .getLevenshteinDistance('Domain classes rock!');
+      String description = account.Description == null
+        ? ''
+        : account.Description;
+      account.AnnualRevenue = description.getLevenshteinDistance(
+        'Domain classes rock!'
+      );
     }
   }
 
