@@ -87,4 +87,30 @@ private class TopicAssignmentsSelectorTest {
     System.assertEquals(1, topicAssignments.size());
     System.assertEquals('TestAlert', topicAssignments[0].Topic.Name);
   }
+
+  /**
+   * @description A topic name with an apostrophe should not break the query.
+   */
+  @isTest
+  static void selectByTopicNameWithApostrophe() {
+    Topic apostropheTopic = new Topic(Name = 'Bear\'s Alert');
+    insert apostropheTopic;
+    insert new TopicAssignment(
+      TopicId = apostropheTopic.Id,
+      EntityId = [SELECT Id FROM FeedItem LIMIT 1]
+      .Id
+    );
+
+    Test.startTest();
+    List<TopicAssignment> topicAssignments = new TopicAssignmentsSelector()
+      .selectByTopicName([SELECT Id FROM TopicAssignment], 'Bear\'s', 100);
+    Test.stopTest();
+
+    Assert.areEqual(1, topicAssignments.size(), 'Expected one assignment');
+    Assert.areEqual(
+      apostropheTopic.Id,
+      topicAssignments[0].TopicId,
+      'Expected the topic with the apostrophe'
+    );
+  }
 }

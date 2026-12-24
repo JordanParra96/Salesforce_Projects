@@ -53,11 +53,12 @@ public with sharing class TopicAssignmentsSelector extends fflib_SObjectSelector
     String topicName,
     Integer recordLimit
   ) {
+    String namePattern = '%' + topicName + '%';
     return (List<TopicAssignment>) Database.query(
       newQueryFactory()
         .selectField('Topic.Name')
         .setCondition(
-          'Id IN :topicAssignments AND Topic.Name LIKE \'%' + topicName + '%\''
+          'Id IN :topicAssignments AND Topic.Name LIKE :namePattern'
         )
         .setLimit(recordLimit)
         .toSOQL()
