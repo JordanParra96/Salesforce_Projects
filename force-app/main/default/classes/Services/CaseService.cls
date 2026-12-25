@@ -8,18 +8,10 @@ public with sharing class CaseService {
    * @param closeReason The reason to set for closing the cases.
    */
   public static void closeCases(Set<Id> caseIds, String closeReason) {
-    // Create a Unit Of Work
-    fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
-      new List<Schema.SObjectType>{ Case.SObjectType }
-    );
+    service().closeCases(caseIds, closeReason);
+  }
 
-    List<Case> casesToClose = new CasesSelector().selectById(caseIds);
-
-    for (Case caseToClose : casesToClose) {
-      caseToClose.Status = 'Closed';
-      caseToClose.Reason = closeReason;
-      uow.registerDirty(caseToClose);
-    }
-    uow.commitWork();
+  private static ICaseService service() {
+    return (ICaseService) Application.Service.newInstance(ICaseService.class);
   }
 }
