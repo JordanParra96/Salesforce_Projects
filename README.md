@@ -9,9 +9,19 @@ this repository contains the metadata of all the projects made for trailhead, th
 
 ## Table of contents
 
+- [Dependencies](#dependencies)
+
 - [Projects](#projects)
 
 - [Modules](#modules)
+
+## Dependencies
+
+- [Apex Test Kit](https://github.com/apexfarm/ApexTestKit) 4.1, used to mock data in the unit tests. Install it before deploying this repository:
+
+  ```bash
+  sf package install --package 04t2v000007Cg6NAAS --target-org <your-org> --wait 10
+  ```
 
 ## Projects
 

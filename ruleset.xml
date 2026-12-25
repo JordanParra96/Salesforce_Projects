@@ -175,6 +175,9 @@
     message="Apex unit test classes should have at least one System.assert() or assertEquals() or AssertNotEquals() call"
   >
       <priority>3</priority>
+       <properties>
+         <property name="additionalAssertMethodPattern" value="ATK\.then" />
+      </properties>
    </rule>
    <rule
     ref="category/apex/bestpractices.xml/ApexUnitTestShouldNotUseSeeAllDataTrue"

@@ -15,6 +15,13 @@ public with sharing class Application {
   );
 
   /**
+   * @description Creates the class registered for each service interface.
+   */
+  public static final fflib_Application.ServiceFactory Service = new fflib_Application.ServiceFactory(
+    new Map<Type, Type>{ ICaseService.class => CaseServiceImpl.class }
+  );
+
+  /**
    * @description Creates the selector registered for each object.
    */
   public static final fflib_Application.SelectorFactory Selector = new fflib_Application.SelectorFactory(
