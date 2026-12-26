@@ -20,27 +20,32 @@ public with sharing class OrderItemUtility {
       return;
     }
 
-    List<Product2> bonusProducts = new ProductSelector()
-      .selectByProductCode(new Set<String>{ 'BOT-BB-12' }, 1);
+    ProductSelector products = (ProductSelector) Application.Selector.newInstance(
+      Product2.SObjectType
+    );
+    List<Product2> bonusProducts = products.selectByProductCode(
+      new Set<String>{ 'BOT-BB-12' },
+      1
+    );
     if (bonusProducts.isEmpty()) {
       return;
     }
 
     // Find the bouquet entry of each pricebook
+    PricebookEntrySelector entries = (PricebookEntrySelector) Application.Selector.newInstance(
+      PricebookEntry.SObjectType
+    );
     Map<Id, Id> entryIdByPricebookId = new Map<Id, Id>();
     for (
-      PricebookEntry entry : new PricebookEntrySelector()
-        .selectActiveByProductAndPricebook(
-          new Set<Id>{ bonusProducts[0].Id },
-          pricebookIds
-        )
+      PricebookEntry entry : entries.selectActiveByProductAndPricebook(
+        new Set<Id>{ bonusProducts[0].Id },
+        pricebookIds
+      )
     ) {
       entryIdByPricebookId.put(entry.Pricebook2Id, entry.Id);
     }
 
-    fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
-      new List<Schema.SObjectType>{ OrderItem.SObjectType }
-    );
+    fflib_ISObjectUnitOfWork uow = Application.UnitOfWork.newInstance();
     for (Order currentOrder : activatedOrders) {
       Id entryId = entryIdByPricebookId.get(currentOrder.Pricebook2Id);
       if (entryId == null) {
