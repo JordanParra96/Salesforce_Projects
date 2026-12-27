@@ -97,4 +97,41 @@ private class OpportunitiesSelectorTest {
       'Should select at least 5 opportunities for the given account ID'
     );
   }
+
+  /**
+   * @description Only the Opportunities of the given Account should be averaged.
+   */
+  @isTest
+  static void selectAverageAmountByAccountId() {
+    Account otherAccount = TestFactory.getAccount('Other Account', true);
+    List<Opportunity> opps = TestFactory.generateOppsForAccount(
+      otherAccount.Id,
+      2000,
+      1
+    );
+    opps.addAll(TestFactory.generateOppsForAccount(otherAccount.Id, 4000, 1));
+    insert opps;
+
+    Test.startTest();
+    Decimal average = new OpportunitiesSelector()
+      .selectAverageAmountByAccountId(otherAccount.Id);
+    Test.stopTest();
+
+    Assert.areEqual(3000, average, 'Should average 2000 and 4000');
+  }
+
+  /**
+   * @description An Account without Opportunities should have no average.
+   */
+  @isTest
+  static void selectAverageAmountWithoutOpportunities() {
+    Account emptyAccount = TestFactory.getAccount('Empty Account', true);
+
+    Test.startTest();
+    Decimal average = new OpportunitiesSelector()
+      .selectAverageAmountByAccountId(emptyAccount.Id);
+    Test.stopTest();
+
+    Assert.isNull(average, 'Should return null without opportunities');
+  }
 }
