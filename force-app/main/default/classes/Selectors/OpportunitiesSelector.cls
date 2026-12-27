@@ -78,4 +78,19 @@ public with sharing class OpportunitiesSelector extends fflib_SObjectSelector {
       newQueryFactory().setCondition('AccountId IN :accountIds').toSOQL()
     );
   }
+
+  /**
+   * @description Gets the average amount of the Opportunities of an Account.
+   * @param accountId - ID of the Account.
+   * @return Decimal - The average amount, or null when there are no amounts.
+   */
+  public Decimal selectAverageAmountByAccountId(Id accountId) {
+    AggregateResult result = [
+      SELECT AVG(Amount) average
+      FROM Opportunity
+      WHERE AccountId = :accountId
+      WITH USER_MODE
+    ];
+    return (Decimal) result.get('average');
+  }
 }

@@ -1,200 +1,84 @@
 /**
- * @description Tests for the AccountWrapper class.
+ * @description Unit tests for AccountWrapper. They use mocks, so nothing is saved.
  */
-@IsTest
+@IsTest(isParallel=true)
 private class AccountWrapperTests {
   /**
-   * @description Test setup to create necessary test data.
-   */
-  @TestSetup
-  static void loadTestData() {
-    // GIVEN
-    fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
-      new List<Schema.SObjectType>{ Opportunity.SObjectType }
-    );
-    List<Account> accounts = TestFactory.generateAccountsWithNames(
-      new List<String>{
-        'ACME',
-        'Test Account',
-        'Module Account',
-        'Negative Account'
-      },
-      true
-    );
-
-    List<Opportunity> opps = TestFactory.generateOppsForAccount(
-      accounts[0].id,
-      1000.00,
-      5
-    );
-    uow.registerNew(opps);
-
-    List<Opportunity> highPriorityopps = TestFactory.generateOppsForAccount(
-      accounts[1].id,
-      1000000.00,
-      5
-    );
-    uow.registerNew(highPriorityopps);
-
-    List<Opportunity> moduleOpps = TestFactory.generateOppsForAccount(
-      accounts[2].id,
-      9500.00,
-      5
-    );
-    uow.registerNew(moduleOpps);
-
-    List<Opportunity> negativeOpps = TestFactory.generateOppsForAccount(
-      accounts[3].id,
-      -10.00,
-      5
-    );
-    uow.registerNew(negativeOpps);
-
-    uow.commitWork();
-  }
-
-  /**
-   * @description Tests the use of TestFactory to create accounts with contacts.
+   * @description The average should be rounded down when the remainder is under 500.
    */
   @IsTest
-  static void testPositiveRoundedAveragePrice() {
-    // WHEN
-    Account acct = new AccountsSelector()
-      .selectByName(new Set<String>{ 'ACME' }, 1)[0];
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // THEN
+  static void roundsDownToTheNearestThousand() {
+    AccountWrapper wrapper = buildWrapper(1499.00);
+
     Test.startTest();
-    Assert.areEqual(
-      1000.00,
-      acctWrapper.getRoundedAvgPriceOfOpps(),
-      'Expected to get 1000.00'
-    );
+    Decimal average = wrapper.getRoundedAvgPriceOfOpps();
     Test.stopTest();
+
+    Assert.areEqual(1000.00, average, 'The average should be rounded down');
   }
 
   /**
-   * @description Tests the case where there are no won Opportunities.
+   * @description The average should be rounded up when the remainder is 500 or more.
    */
   @IsTest
-  static void testNoWonOpportunities() {
-    // WHEN
-    Account acct = new AccountsSelector()
-      .selectByName(new Set<String>{ 'Negative Account' }, 1)[0];
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // THEN
+  static void roundsUpToTheNearestThousand() {
+    AccountWrapper wrapper = buildWrapper(9500.00);
+
     Test.startTest();
-    try {
-      acctWrapper.getRoundedAvgPriceOfOpps();
-      System.assert(false, 'Expected an AWException to be thrown');
-    } catch (AccountWrapper.AWException e) {
-      System.assertEquals('No won Opportunities', e.getMessage());
+    Decimal average = wrapper.getRoundedAvgPriceOfOpps();
+    Test.stopTest();
+
+    Assert.areEqual(10000.00, average, 'The average should be rounded up');
+  }
+
+  /**
+   * @description Accounts without opportunities, or with a zero or negative average, should fail.
+   */
+  @IsTest
+  static void failsWithoutPositiveAverage() {
+    for (Decimal average : new List<Decimal>{ null, 0.00, -10.00 }) {
+      AccountWrapper wrapper = buildWrapper(average);
+      try {
+        wrapper.getRoundedAvgPriceOfOpps();
+        Assert.fail('An exception was expected for the average ' + average);
+      } catch (AccountWrapper.AWException e) {
+        Assert.areEqual(
+          'No won Opportunities',
+          e.getMessage(),
+          'Wrong message for the average ' + average
+        );
+      }
     }
-    Test.stopTest();
   }
 
   /**
-   * @description Tests the case where the average price of Opportunities is less than 1000.
+   * @description Only accounts with an average over 100000 should be high priority.
    */
   @IsTest
-  static void testModulusGreaterThan500() {
-    // WHEN
-    Account acct = new AccountsSelector()
-      .selectByName(new Set<String>{ 'Module Account' }, 1)[0];
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // THEN
-    Test.startTest();
-    Assert.areEqual(
-      10000.00,
-      acctWrapper.getRoundedAvgPriceOfOpps(),
-      'Expected to get 10000.00'
+  static void isHighPriorityOnlyOverTheLimit() {
+    Assert.isTrue(
+      buildWrapper(101000.00).isHighPriority(),
+      'An average over the limit should be high priority'
     );
-    Test.stopTest();
-  }
-
-  /**
-   * @description Tests the positive case for the isHighPriority method.
-   */
-  @IsTest
-  static void testIsHighPriority() {
-    // WHEN
-    Account acct = new AccountsSelector()
-      .selectByName(new Set<String>{ 'Test Account' }, 1)[0];
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // THEN
-    Test.startTest();
-    Assert.isTrue(acctWrapper.isHighPriority(), 'Expected to be high priority');
-    Test.stopTest();
-  }
-
-  /**
-   * @description Tests the negative case for the isHighPriority method.
-   */
-  @IsTest
-  static void testNegativeIsHighPriority() {
-    // WHEN
-    Account acct = new AccountsSelector()
-      .selectByName(new Set<String>{ 'ACME' }, 1)[0];
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // THEN
-    Test.startTest();
     Assert.isFalse(
-      acctWrapper.isHighPriority(),
-      'Expected to not be high priority'
+      buildWrapper(100000.00).isHighPriority(),
+      'An average equal to the limit should not be high priority'
     );
-    Test.stopTest();
   }
 
-  /**
-   * @description Tests the case where the average price of Opportunities is zero.
-   */
-  @IsTest
-  static void testNegativeAccountWrapperAvgPriceOfOpps() {
-    // GIVEN
-    fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
-      new List<Schema.SObjectType>{ Opportunity.SObjectType }
+  private static AccountWrapper buildWrapper(Decimal average) {
+    Id accountId = ATK.fakeId(Account.SObjectType);
+    OpportunitiesSelector selectorMock = (OpportunitiesSelector) ATK.mock(
+      OpportunitiesSelector.class
     );
 
-    Account acct = new AccountsSelector().selectAll(1)[0];
-    List<Opportunity> opps = new OpportunitiesSelector()
-      .selectByAccountId(new Set<Id>{ acct.Id });
-    for (Opportunity o : opps) {
-      o.Amount = 0;
-      uow.registerDirty(o);
-    }
-    uow.commitWork();
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // WHEN
-    try {
-      Test.startTest();
-      acctWrapper.getRoundedAvgPriceOfOpps();
-      Test.stopTest();
-      Assert.fail('An exception should have been thrown');
-    } catch (AccountWrapper.AWException e) {
-      // THEN
-      Assert.isTrue(
-        e.getMessage().equalsIgnoreCase('no won opportunities'),
-        'Exception message does not match: ' + e.getMessage()
-      );
-    }
-  }
+    ATK.startStubbing();
+    ATK.given(selectorMock.sObjectType()).willReturn(Opportunity.SObjectType);
+    ATK.given(selectorMock.selectAverageAmountByAccountId(accountId))
+      .willReturn(average);
+    ATK.stopStubbing();
 
-  /**
-   * @description Tests the case where the Account has no Opportunities.
-   */
-  @IsTest
-  static void testAccountWithoutOpportunities() {
-    // GIVEN
-    Account acct = TestFactory.getAccount('Empty Account', true);
-    AccountWrapper acctWrapper = new AccountWrapper(acct);
-    // WHEN
-    Test.startTest();
-    try {
-      acctWrapper.getRoundedAvgPriceOfOpps();
-      Assert.fail('Expected an AWException to be thrown');
-    } catch (AccountWrapper.AWException e) {
-      // THEN
-      Assert.areEqual('No won Opportunities', e.getMessage(), 'Wrong message');
-    }
-    Test.stopTest();
+    Application.Selector.setMock(selectorMock);
+    return new AccountWrapper(new Account(Id = accountId));
   }
 }

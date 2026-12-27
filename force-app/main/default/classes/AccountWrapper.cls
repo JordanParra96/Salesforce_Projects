@@ -25,14 +25,12 @@ public with sharing class AccountWrapper {
    * @throws AWException if there are no won Opportunities.
    */
   public decimal getRoundedAvgPriceOfOpps() {
-    AggregateResult[] ar = [
-      SELECT AVG(Amount)
-      FROM Opportunity
-      WHERE accountId = :thisAccount.Id
-      WITH USER_MODE
-    ];
-
-    Decimal average = (Decimal) ar[0].get('expr0');
+    OpportunitiesSelector opportunities = (OpportunitiesSelector) Application.Selector.newInstance(
+      Opportunity.SObjectType
+    );
+    Decimal average = opportunities.selectAverageAmountByAccountId(
+      thisAccount.Id
+    );
     if (average == null) {
       throw new AWException('No won Opportunities');
     }
