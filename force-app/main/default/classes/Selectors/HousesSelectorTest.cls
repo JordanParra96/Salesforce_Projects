@@ -85,5 +85,43 @@ private class HousesSelectorTest {
     List<House__c> houses = new HousesSelector().selectAll(10);
 
     System.assertEquals(2, houses.size(), 'Should select all houses');
+    for (House__c house : houses) {
+      Assert.isTrue(
+        house.getPopulatedFieldsAsMap()
+          .keySet()
+          .containsAll(
+            new Set<String>{
+              'Name',
+              'Address__c',
+              'City__c',
+              'State__c',
+              'Zip__c'
+            }
+          ),
+        'Should select the fields used by the map'
+      );
+    }
+  }
+
+  /**
+   * @description A user without access to House__c should not read the houses.
+   */
+  @isTest
+  static void failsWithoutAccess() {
+    User standardUser = TestFactory.generateUser('Standard User', true);
+
+    Test.startTest();
+    System.runAs(standardUser) {
+      try {
+        new HousesSelector().selectAll(10);
+        Assert.fail('An exception was expected');
+      } catch (fflib_SObjectDomain.DomainException e) {
+        Assert.isTrue(
+          e.getMessage().contains('House__c'),
+          'Wrong message: ' + e.getMessage()
+        );
+      }
+    }
+    Test.stopTest();
   }
 }
