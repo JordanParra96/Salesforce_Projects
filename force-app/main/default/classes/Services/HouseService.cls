@@ -9,7 +9,10 @@ public with sharing class HouseService {
   @AuraEnabled(cacheable=true)
   public static List<House__c> getRecords() {
     try {
-      return new HousesSelector().selectAll(10);
+      HousesSelector houses = (HousesSelector) Application.Selector.newInstance(
+        House__c.SObjectType
+      );
+      return houses.selectAll(10);
     } catch (Exception e) {
       throw new AuraHandledException(e.getMessage());
     }
