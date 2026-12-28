@@ -1,7 +1,7 @@
 /**
  * @description Test class for LoginEventSelector class.
  */
-@IsTest
+@IsTest(isParallel=true)
 private class LoginEventSelectorTest {
   /**
    * @description Test method for LoginEventSelector class method selectByEventDate.

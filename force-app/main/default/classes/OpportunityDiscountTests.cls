@@ -1,7 +1,7 @@
 /**
  * @description This is a test class for OpportunityDiscount.
  */
-@IsTest
+@IsTest(isParallel=true)
 private class OpportunityDiscountTests {
   /**
    * @description Mock class for AccountWrapper to simulate different priority statuses.

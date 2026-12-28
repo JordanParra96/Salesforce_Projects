@@ -1,7 +1,7 @@
 /**
  * @description Test class for LoginEventMonitoringHandler.
  */
-@IsTest
+@IsTest(isParallel=true)
 private class LoginEventMonitoringHandlerTest {
   /**
    * @description Real events are not visible in tests, so the list should be empty.
