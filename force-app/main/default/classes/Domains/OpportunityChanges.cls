@@ -16,9 +16,7 @@ public with sharing class OpportunityChanges {
    * @description After insert trigger handler to process Opportunity Change Events.
    */
   public void handleAfterInsert() {
-    fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
-      new List<Schema.SObjectType>{ Task.SObjectType }
-    );
+    fflib_ISObjectUnitOfWork uow = Application.UnitOfWork.newInstance();
     List<Task> tasks = new List<Task>();
 
     for (

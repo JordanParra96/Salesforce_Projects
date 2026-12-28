@@ -15,9 +15,7 @@ public with sharing class EmployeeChanges {
    * @description After insert trigger handler to process Employee Change Events.
    */
   public void handleAfterInsert() {
-    fflib_SObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
-      new List<Schema.SObjectType>{ Task.SObjectType }
-    );
+    fflib_ISObjectUnitOfWork uow = Application.UnitOfWork.newInstance();
     for (
       Employee__ChangeEvent emp : (List<Employee__ChangeEvent>) this.records
     ) {
