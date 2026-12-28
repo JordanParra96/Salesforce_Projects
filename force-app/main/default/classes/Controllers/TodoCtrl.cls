@@ -9,11 +9,12 @@ public with sharing class TodoCtrl {
    */
   @AuraEnabled(cacheable=true)
   public static List<Todo_Item__c> getTodoItems(String relatedRecordId) {
-    List<Todo_Item__c> todoItems = new TodoItemSelector()
-      .selectByRelatedRecordIdAndIsNotComplete(
-        new Set<String>{ relatedRecordId },
-        100
-      );
-    return todoItems;
+    TodoItemSelector todoItems = (TodoItemSelector) Application.Selector.newInstance(
+      Todo_Item__c.SObjectType
+    );
+    return todoItems.selectByRelatedRecordIdAndIsNotComplete(
+      new Set<String>{ relatedRecordId },
+      100
+    );
   }
 }

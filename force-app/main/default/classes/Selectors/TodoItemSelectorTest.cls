@@ -106,4 +106,36 @@ private class TodoItemSelectorTest {
       'Should select 1 Todo Item by RelatedRecordId__c and Is_Complete__c'
     );
   }
+
+  /**
+   * @description The items should be ordered from the oldest to the newest due date.
+   */
+  @isTest
+  static void ordersByDueDate() {
+    String relatedRecordId = 'a'.repeat(15);
+    insert new List<Todo_Item__c>{
+      new Todo_Item__c(
+        Name = 'Later',
+        RelatedRecordId__c = relatedRecordId,
+        Due_Date__c = Date.today().addDays(5)
+      ),
+      new Todo_Item__c(
+        Name = 'Sooner',
+        RelatedRecordId__c = relatedRecordId,
+        Due_Date__c = Date.today().addDays(-5)
+      )
+    };
+
+    Test.startTest();
+    List<Todo_Item__c> todoItems = new TodoItemSelector()
+      .selectByRelatedRecordIdAndIsNotComplete(
+        new Set<String>{ relatedRecordId },
+        10
+      );
+    Test.stopTest();
+
+    Assert.areEqual(2, todoItems.size(), 'Should select both items');
+    Assert.areEqual('Sooner', todoItems[0].Name, 'Wrong first item');
+    Assert.areEqual('Later', todoItems[1].Name, 'Wrong second item');
+  }
 }
