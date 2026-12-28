@@ -54,8 +54,12 @@ public with sharing class Accounts extends fflib_SObjectDomain {
    * @description Factory method to prevent deletion of accounts with related opportunities.
    */
   public override void onBeforeDelete() {
-    List<Account> accountsWithOpportunities = new AccountsSelector()
-      .selectByIdWithOpportunities(Trigger.oldMap.keySet());
+    AccountsSelector accounts = (AccountsSelector) Application.Selector.newInstance(
+      Account.SObjectType
+    );
+    List<Account> accountsWithOpportunities = accounts.selectByIdWithOpportunities(
+      Trigger.oldMap.keySet()
+    );
     for (Account account : accountsWithOpportunities) {
       Trigger.oldMap
         .get(account.Id)

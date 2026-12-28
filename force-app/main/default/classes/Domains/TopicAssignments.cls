@@ -38,15 +38,24 @@ public with sharing class TopicAssignments extends fflib_SObjectDomain {
     }
 
     // Load FeedItem bodies
+    FeedItemsSelector posts = (FeedItemsSelector) Application.Selector.newInstance(
+      FeedItem.SObjectType
+    );
     Map<Id, FeedItem> feedItems = new Map<Id, FeedItem>(
-      new FeedItemsSelector().selectById(feedIds)
+      posts.selectById(feedIds)
     );
 
     // Create messages for each FeedItem that contains the BearAlert topic
+    TopicAssignmentsSelector assignments = (TopicAssignmentsSelector) Application.Selector.newInstance(
+      TopicAssignment.SObjectType
+    );
     List<String> messages = new List<String>();
     for (
-      TopicAssignment ta : new TopicAssignmentsSelector()
-        .selectByTopicName((List<TopicAssignment>) Records, 'BearAlert', 50000)
+      TopicAssignment ta : assignments.selectByTopicName(
+        (List<TopicAssignment>) Records,
+        'BearAlert',
+        50000
+      )
     ) {
       FeedItem post = feedItems.get(ta.EntityId);
       if (post == null || post.Body == null) {
