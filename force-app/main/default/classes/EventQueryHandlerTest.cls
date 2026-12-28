@@ -1,7 +1,7 @@
 /**
  * @description Test class for EventQueryHandler.
  */
-@IsTest
+@IsTest(isParallel=true)
 private class EventQueryHandlerTest {
   /**
    * @description Real events are not visible in tests, so the list should be empty.

@@ -1,7 +1,7 @@
 /**
  * @description Test class for ExternalSearch
  */
-@IsTest
+@IsTest(isParallel=true)
 private class ExternalSearchTests {
   /**
    * @description Test method to verify that a callout is made to the google search API

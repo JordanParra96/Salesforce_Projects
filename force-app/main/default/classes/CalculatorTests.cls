@@ -1,4 +1,4 @@
-@IsTest
+@IsTest(isParallel=true)
 private class CalculatorTests {
   /**
    * @description Tests the add method of the Calculator class.

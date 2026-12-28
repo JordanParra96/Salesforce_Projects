@@ -1,7 +1,7 @@
 /**
  * @description Test class for ProfileSelector
  */
-@IsTest
+@IsTest(isParallel=true)
 private class ProfileSelectorTest {
   /**
    * @description Test method for ProfileSelector class.

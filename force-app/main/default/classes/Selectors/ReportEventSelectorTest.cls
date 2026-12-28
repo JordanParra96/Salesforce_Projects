@@ -1,7 +1,7 @@
 /**
  * @description Test class for ReportEventSelector
  */
-@IsTest
+@IsTest(isParallel=true)
 private class ReportEventSelectorTest {
   /**
    * @description Test method for ReportEventSelector class method selectByEventDate.
