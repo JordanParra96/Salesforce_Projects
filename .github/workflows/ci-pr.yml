@@ -160,14 +160,28 @@ jobs:
       - name: "Authenticate Dev environment"
         run: sf org login sfdx-url -f ./DEVHUB_SFDX_URL.txt -a defaultOrg -s
 
-      # Run Apex tests in current org org
+      # Run Apex tests in current org
       - name: "Run Apex tests"
         run: |
-          if ls ./force-app/main/default/classes/*.cls 1> /dev/null 2>&1; then
-            sf project deploy validate --source-dir force-app --results-dir ./tests/apex --coverage-formatters json -w 20 
-          else
-            echo "No Apex classes found to scan."
+          # Run every test when the libs folder changes or outside a PR
+          if [ -z "$GITHUB_BASE_REF" ] ||
+            ! git fetch --depth=1 origin "$GITHUB_BASE_REF" ||
+            ! git diff --quiet FETCH_HEAD HEAD -- force-app/main/default/libs; then
+            sf project deploy validate --source-dir force-app --results-dir ./tests/apex --coverage-formatters json -w 20
+            exit
           fi
+
+          # Otherwise leave the libs folder out and run only the project tests
+          args=()
+          for dir in force-app/main/default/*/; do
+            if [ "$dir" != "force-app/main/default/libs/" ]; then
+              args+=(--source-dir "$dir")
+            fi
+          done
+          for file in $(find force-app/main/default/classes -name "*Test.cls" -o -name "*Tests.cls"); do
+            args+=(--tests "$(basename "$file" .cls)")
+          done
+          sf project deploy validate "${args[@]}" --test-level RunSpecifiedTests --results-dir ./tests/apex --coverage-formatters json -w 20
 
       # Upload code coverage data
       - name: "Upload code coverage for Apex to Codecov.io"
